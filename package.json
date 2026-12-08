@@ -1,0 +1,19 @@
+{
+  "name": "nightfall-black-tide",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 3000 --strictPort"
+  },
+  "dependencies": {
+    "three": "0.179.1",
+    "@fontsource/barlow-condensed": "^5.2.8",
+    "@fontsource/ibm-plex-mono": "^5.2.8"
+  },
+  "devDependencies": {
+    "vite": "^7.2.0"
+  }
+}

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
+    />
+    <meta name="theme-color" content="#101513" />
+    <meta
+      name="description"
+      content="黑潮行动 · Three.js 雨夜第一人称单人战役"
+    />
+    <title>NIGHTFALL — 黑潮行动</title>
+    <link rel="icon" href="./assets/mark.svg" />
+    <link rel="preload" href="./assets/black-tide.webp" as="image" />
+  </head>
+  <body data-state="menu">
+    <svg class="defs" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="mark" viewBox="0 0 40 34">
+          <path d="M1 29 18 3h8L9 29zM14 29 28 8l4 6-10 15zM27 29l7-11 6 11z" />
+        </symbol>
+        <symbol id="sound" viewBox="0 0 24 24">
+          <path d="M4 9h4l5-4v14l-5-4H4zM16 8q4 4 0 8m3-11q7 7 0 14" />
+        </symbol>
+        <symbol id="mute" viewBox="0 0 24 24">
+          <path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6m0-6-5 6" />
+        </symbol>
+        <symbol id="settings" viewBox="0 0 24 24">
+          <path
+            d="m9.5 3-.6 2.3-2 .9-2.1-.7-2 3.4 1.7 1.8v2.5L3 15l2 3.4 2.1-.6 2.1 1 .5 2.2h4.2l.6-2.3 2.1-.9 2 .6 2-3.4-1.6-1.8v-2.5l1.6-1.8-2-3.4-2.2.7-2-.9-.6-2.3z"
+          />
+          <circle cx="11.8" cy="12" r="3" />
+        </symbol>
+        <symbol id="expand" viewBox="0 0 24 24">
+          <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+        </symbol>
+        <symbol id="keyboard" viewBox="0 0 24 24">
+          <rect x="2" y="5.5" width="20" height="13" rx="1.5" />
+          <path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 15h10" />
+        </symbol>
+        <symbol id="target" viewBox="0 0 24 24">
+          <path d="m12 2 10 10-10 10L2 12z" />
+          <path d="m12 8 4 4-4 4-4-4z" />
+        </symbol>
+        <symbol id="rain" viewBox="0 0 24 24">
+          <path
+            d="M5 14c-5-1-3-8 2-8 2-5 10-5 11 1 5-1 7 7 1 7zM7 17l-2 4m8-4-2 4m8-4-2 4"
+          />
+        </symbol>
+        <symbol id="pin" viewBox="0 0 24 24">
+          <path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 0 1 14 0Z" />
+          <circle cx="12" cy="10" r="2" />
+        </symbol>
+        <symbol id="clock" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 6v6l4 2" />
+        </symbol>
+        <symbol id="x" viewBox="0 0 24 24">
+          <path d="m5 5 14 14M19 5 5 19" />
+        </symbol>
+        <symbol id="aim" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="7" />
+          <path d="M12 1v6m0 10v6M1 12h6m10 0h6" />
+        </symbol>
+        <symbol id="reload" viewBox="0 0 24 24">
+          <path d="M5 10a8 8 0 1 1 0 6M4 4v7h7" />
+        </symbol>
+        <symbol id="pause" viewBox="0 0 24 24">
+          <path d="M8 4v16m8-16v16" stroke-width="3" />
+        </symbol>
+        <symbol id="gun" viewBox="0 0 180 45">
+          <path
+            d="M1 20h11l4-3h29l2-3h12v-3h7l2-5h13v3h4v4h24l2-3h9v3h22l2-2h7v4h24v-2h4v8h-4v-2h-27l-2 2h-36l-7 4-2 13-10-2 2-14h-6l-3 6H73l-4 10-9-3 4-13-12-1-8 5-9-1-15 10H5z"
+          />
+          <path d="M87 23h8l-1 4h-9z" fill="#161b18" />
+        </symbol>
+      </defs>
+    </svg>
+    <div id="art"></div>
+    <canvas id="view" aria-label="第一人称游戏画面"></canvas>
+    <div id="shade"></div>
+    <div id="menuRain"></div>
+    <div id="damage"></div>
+    <header>
+      <div class="brand">
+        <svg class="brand-mark"><use href="#mark" /></svg
+        ><strong>NIGHTFALL</strong><i></i><span>战役终端</span>
+      </div>
+      <div class="header-actions">
+        <span class="online"><b></b> 系统在线</span><span class="vline"></span
+        ><button class="icon-btn" id="audioBtn" title="静音" aria-label="静音">
+          <svg><use href="#sound" /></svg></button
+        ><button
+          class="icon-btn"
+          id="settingsBtn"
+          title="设置"
+          aria-label="设置"
+        >
+          <svg><use href="#settings" /></svg></button
+        ><button class="icon-btn" id="fullBtn" title="全屏" aria-label="全屏">
+          <svg><use href="#expand" /></svg></button
+        ><button class="icon-btn" id="pauseBtn" title="暂停" aria-label="暂停">
+          <svg><use href="#pause" /></svg>
+        </button>
+      </div>
+    </header>
+    <div id="compass">
+      <div id="bearings"></div>
+      <div class="heading-indicator"></div>
+      <div id="degree">345°</div>
+    </div>
+    <aside id="mapbox">
+      <div class="map-label">
+        <span><b></b> 战术地图</span><small>SEC. 07</small>
+      </div>
+      <canvas id="minimap" width="360" height="220"></canvas>
+      <div class="map-corner tl"></div>
+      <div class="map-corner br"></div>
+    </aside>
+    <aside id="objectives">
+      <div class="obj-top">
+        <span class="micro">MISSION OBJECTIVE</span
+        ><span class="objnum" id="phaseNum">01 / 03</span>
+      </div>
+      <div class="obj-row">
+        <svg><use href="#target" /></svg
+        ><strong id="objectiveText">潜入港区仓库</strong>
+      </div>
+      <div class="progressrails"><i class="on"></i><i></i><i></i></div>
+    </aside>
+    <div id="waypoint">
+      <span class="way-diamond"><i></i></span><b id="wayDist">68 m</b>
+    </div>
+    <div id="centerReticle"><i></i><i></i><i></i><i></i><b></b></div>
+    <div id="hitmark">×</div>
+    <main id="briefing">
+      <div class="eyebrow">
+        <span class="tag"><b></b> 单人战役</span
+        ><span class="op-code">OPERATION &nbsp;/&nbsp; 001</span>
+      </div>
+      <h1>BLACK TIDE</h1>
+      <div class="ch-title"><span></span>黑潮行动</div>
+      <p>穿过暴雨中的集装箱码头，潜入仓库，抵达撤离点。</p>
+      <div class="mission-meta">
+        <span
+          ><svg><use href="#pin" /></svg>北港 · 07 号区</span
+        ><i></i
+        ><span
+          ><svg><use href="#clock" /></svg>约 3 分钟</span
+        >
+      </div>
+      <div class="button-row">
+        <button class="primary" id="startBtn">
+          <span class="play-tri"></span>开始行动 <kbd>ENTER ↵</kbd></button
+        ><button class="secondary" id="guideBtn">
+          <svg><use href="#keyboard" /></svg>操作指南
+        </button>
+      </div>
+    </main>
+    <aside id="loadout">
+      <div class="equip-label">
+        <i></i><span>主武器</span><small> / PRIMARY</small>
+      </div>
+      <div class="weapon-info">
+        <svg class="gun-pic"><use href="#gun" /></svg>
+        <div class="ammo">
+          <strong id="ammo">30</strong><span> / </span><b id="reserve">180</b>
+        </div>
+      </div>
+      <div class="weapon-bottom">
+        <span>AR–4 &nbsp; / &nbsp; 自动</span>
+        <div id="cartridges"></div>
+      </div>
+      <div class="hp">
+        <span>✚</span>
+        <div><i id="hpbar"></i></div>
+        <b id="hpnum">100</b>
+      </div>
+    </aside>
+    <footer>
+      <div class="foot-left">
+        <b class="square"></b><span id="stateText">待命中</span><i></i
+        ><span class="micro" id="footCode">STANDBY</span>
+      </div>
+      <div class="foot-right">
+        <svg><use href="#rain" /></svg><span>暴雨</span><i></i
+        ><span class="micro" id="localtime">23:48:06 LOCAL</span>
+      </div>
+    </footer>
+    <div id="radio" role="status">
+      <span>指挥中心</span>
+      <p></p>
+    </div>
+    <div id="actionPrompt"></div>
+    <div id="touchUI">
+      <div id="joy"><b></b></div>
+      <button id="touchAim" aria-label="瞄准">
+        <svg><use href="#aim" /></svg></button
+      ><button id="touchReload" aria-label="换弹">
+        <svg><use href="#reload" /></svg></button
+      ><button id="touchFire" aria-label="射击">
+        <svg><use href="#target" /></svg>
+      </button>
+    </div>
+    <dialog id="panel">
+      <div class="panel-top">
+        <span class="micro" id="panelCode"></span
+        ><button class="icon-btn" id="closePanel" aria-label="关闭">
+          <svg><use href="#x" /></svg>
+        </button>
+      </div>
+      <h2 id="panelTitle"></h2>
+      <div id="panelBody"></div>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
