@@ -553,15 +553,34 @@ $("#touchReload").onpointerdown = (e) => {
   game?.reload();
 };
 let fire = $("#touchFire");
+let firingFinger = null;
 fire.onpointerdown = (e) => {
   e.preventDefault();
+  if (firingFinger) return;
+  firingFinger = { id: e.pointerId, x: e.clientX, y: e.clientY };
   fire.setPointerCapture(e.pointerId);
   if (game) {
     game.fireHeld = true;
     game.fire();
   }
 };
-fire.onpointerup = fire.onpointercancel = () => {
-  if (game) game.fireHeld = false;
+fire.onpointermove = (e) => {
+  if (!game || game.state !== "play" || firingFinger?.id !== e.pointerId)
+    return;
+  game.look(
+    e.clientX - firingFinger.x,
+    e.clientY - firingFinger.y,
+    game.touchLookScale(),
+  );
+  firingFinger.x = e.clientX;
+  firingFinger.y = e.clientY;
 };
+fire.onpointerup =
+  fire.onpointercancel =
+  fire.onlostpointercapture =
+    (e) => {
+      if (firingFinger?.id !== e.pointerId) return;
+      firingFinger = null;
+      if (game) game.fireHeld = false;
+    };
 resetHud();

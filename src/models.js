@@ -57,6 +57,35 @@ function profile(p, mat, points, width) {
   g.translate(-width / 2, 0, 0);
   return part(p, g, mat, [0, 0, 0]);
 }
+// Sweep one continuous glove surface around each bent finger.
+function finger(group, material, joints, radius) {
+  const curve = new T.CatmullRomCurve3(
+    joints.map((point) => new T.Vector3(...point)),
+  );
+  const rings = 16,
+    sides = 12;
+  const geometry = new T.TubeGeometry(curve, rings, radius, sides, false);
+  const pos = geometry.attributes.position,
+    v = new T.Vector3();
+  for (let ring = 0; ring <= rings; ring++) {
+    const t = ring / rings,
+      center = curve.getPointAt(t);
+    const taper =
+      (1 - 0.24 * t) *
+      Math.min(1, Math.sqrt((1 - t) * 10)) *
+      (1 + 0.055 * Math.cos(t * 13));
+    for (let j = 0; j <= sides; j++) {
+      const index = ring * (sides + 1) + j;
+      v.fromBufferAttribute(pos, index)
+        .sub(center)
+        .multiplyScalar(taper)
+        .add(center);
+      pos.setXYZ(index, v.x, v.y, v.z);
+    }
+  }
+  geometry.computeVertexNormals();
+  group.add(new T.Mesh(geometry, material));
+}
 function merge(p) {
   p.updateMatrixWorld(true);
   const groups = new Map();
@@ -422,9 +451,7 @@ export function createWeapon() {
       b = [-0.049, -0.107, z - 0.006],
       c = [0.035, -0.082, z - 0.009],
       d = [0.064, -0.033, z - 0.01];
-    ovalLink(left, leather, a, b, 0.024);
-    ovalLink(left, leather, b, c, 0.022);
-    ovalLink(left, pad, c, d, 0.02);
+    finger(left, leather, [a, b, c, d], 0.023 - i * 0.0012);
     ell(left, pad, -0.1, -0.065, z, 0.025, 0.018, 0.019, [0, 0, -0.2]);
   }
   ovalLink(
@@ -492,19 +519,16 @@ export function createWeapon() {
   for (let i = 0; i < 3; i++) {
     let y = -0.135 - i * 0.031,
       z = 0.118 + i * 0.012;
-    ovalLink(
+    finger(
       right,
       leather,
-      [0.062, y, z],
-      [0.018, y - 0.008, z - 0.035],
-      0.018,
-    );
-    ovalLink(
-      right,
-      leather,
-      [0.018, y - 0.008, z - 0.035],
-      [-0.033, y, z - 0.016],
-      0.02,
+      [
+        [0.071, y, z],
+        [0.018, y - 0.009, z - 0.035],
+        [-0.033, y, z - 0.016],
+        [-0.039, y + 0.005, z + 0.004],
+      ],
+      0.018 - i * 0.001,
     );
     ell(right, pad, 0.109, y, 0.157, 0.017, 0.019, 0.027);
   }
@@ -611,7 +635,45 @@ export function makeEnemyTemplate() {
   block(body, poly, 0, 0.986, 0, 0.41, 0.085, 0.27);
   ell(body, mask, 0, 1.7, 0, 0.155, 0.185, 0.15);
   ell(body, armor, 0, 1.79, 0, 0.177, 0.133, 0.174);
-  block(body, visor, 0, 1.718, 0.127, 0.242, 0.065, 0.074);
+  for (const side of [-1, 1]) {
+    ell(body, pad, side * 0.074, 1.718, 0.136, 0.078, 0.052, 0.045, [
+      0,
+      side * 0.22,
+      0,
+    ]);
+    ell(body, visor, side * 0.074, 1.722, 0.158, 0.066, 0.036, 0.032, [
+      0,
+      side * 0.22,
+      0,
+    ]);
+    ell(body, armor, side * 0.159, 1.707, -0.009, 0.037, 0.075, 0.064);
+    ovalLink(
+      body,
+      leather,
+      [side * 0.15, 1.695, 0.013],
+      [side * 0.074, 1.59, 0.095],
+      0.016,
+    );
+    block(body, leather, side * 0.14, 1.48, 0.133, 0.065, 0.14, 0.043, [
+      0.2,
+      0,
+      side * 0.17,
+    ]);
+    for (let row = 0; row < 3; row++)
+      block(
+        body,
+        poly,
+        side * 0.119,
+        1.35 + row * 0.034,
+        0.182,
+        0.163,
+        0.016,
+        0.016,
+      );
+    block(body, pad, side * 0.207, 1.025, -0.038, 0.094, 0.131, 0.104);
+  }
+  block(body, rail, 0, 1.72, 0.157, 0.039, 0.024, 0.031);
+  block(body, armor, 0, 1.812, 0.159, 0.065, 0.064, 0.025);
   block(body, lamp, -0.193, 1.415, 0.118, 0.056, 0.065, 0.025);
   block(body, leather, 0, 1.37, -0.15, 0.34, 0.42, 0.15);
   ell(body, armor, -0.246, 1.43, 0, 0.11, 0.104, 0.122);
@@ -638,6 +700,19 @@ export function makeEnemyTemplate() {
     );
     ell(g, pad, s * 0.026, -0.44, 0.076, 0.092, 0.106, 0.05);
     block(g, mask, s * 0.025, -0.853, 0.038, 0.17, 0.21, 0.305);
+    block(g, coat, s * 0.088, -0.265, 0.006, 0.103, 0.144, 0.122);
+    for (let row = 0; row < 3; row++)
+      block(
+        g,
+        leather,
+        s * 0.024,
+        -0.8 - row * 0.025,
+        0.145,
+        0.115,
+        0.009,
+        0.022,
+        [0, 0, ((row % 2) - 0.5) * 0.17],
+      );
     merge(g);
   }
   block(body, gun, 0.042, 1.333, 0.271, 0.087, 0.111, 0.48);

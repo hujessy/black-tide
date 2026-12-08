@@ -275,23 +275,26 @@ export class Game {
         this.look(
           e.clientX - this.lastPointer[0],
           e.clientY - this.lastPointer[1],
-          1.8,
+          this.touchLookScale(),
         );
         this.lastPointer = [e.clientX, e.clientY];
       } else if (document.pointerLockElement === canvas || e.target === canvas)
         this.look(e.movementX, e.movementY, 1);
     });
   }
+  touchLookScale() {
+    return (2.8 * 400) / Math.max(320, Math.min(innerHeight, innerWidth));
+  }
   look(dx, dy, scale) {
     let k =
       0.00205 *
       (this.settings.sensitivity / 100) *
       scale *
-      (this.ads > 0.5 ? 0.62 : 1);
+      (1 - 0.32 * this.ads);
     this.yaw -= dx * k;
     this.pitch = clamp(this.pitch - dy * k, -1.36, 1.32);
-    this.swayX = clamp(this.swayX - dx * 0.00035, -0.025, 0.025);
-    this.swayY = clamp(this.swayY + dy * 0.00024, -0.017, 0.017);
+    this.swayX = clamp(this.swayX - dx * 0.00014, -0.025, 0.025);
+    this.swayY = clamp(this.swayY + dy * 0.0001, -0.017, 0.017);
   }
   lock() {
     if (this.touch || !this.canvas.requestPointerLock) return;
@@ -474,6 +477,7 @@ export class Game {
     this.flash = 0.086;
     this.shotDelay = 0.112;
     this.snd.shot();
+    this.camera.rotation.set(this.pitch, this.yaw, 0, "YXZ");
     this.camera.getWorldDirection(dir);
     let spread = this.ads > 0.6 ? 0.0009 : 0.0035;
     dir.x += (Math.random() - 0.5) * spread;
